@@ -1,0 +1,249 @@
+<div class="new-order-container">
+  <!-- Header -->
+  <div class="header">
+    <button class="back-btn" (click)="goBack()">
+      <span class="back-icon">←</span>
+      Back to Dashboard
+    </button>
+    <h1>Create New Order</h1>
+    <div class="waiter-info">
+      <span class="waiter-label">Waiter:</span>
+      <span class="waiter-name">{{ currentUser()?.name }}</span>
+    </div>
+  </div>
+
+  <div class="order-content">
+    <!-- Single Row: Table Selection + Order Type Selection -->
+    <div class="single-row-header">
+      <!-- Table Selection (for dine-in) -->
+      <div class="table-section" *ngIf="orderType() === 'dine-in'">
+        <span class="section-label">Table:</span>
+        <div class="table-scrollable">
+          <button
+            *ngFor="let table of availableTables()"
+            [class]="'table-btn ' + (selectedTable() === table.number ? 'selected' : '')"
+            (click)="selectedTable.set(table.number)">
+            <span class="table-number">{{ table.number }}</span>
+            <span class="table-capacity">{{ table.capacity }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Order Type Selection -->
+      <div class="order-type-section">
+        <span class="section-label">Order Type:</span>
+        <div class="order-type-scrollable">
+          <button
+            *ngFor="let type of orderTypes"
+            [class]="'order-type-btn ' + (orderType() === type ? 'active' : '')"
+            (click)="setOrderType(type)">
+            <span class="type-icon">{{ getOrderTypeIcon(type) }}</span>
+            <span>{{ getOrderTypeLabel(type) }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+      <!-- Left Side: Menu Items -->
+      <div class="menu-section">
+        <div class="menu-header">
+          <h2>Menu Items</h2>
+          <div class="items-count">{{ filteredMenuItems.length }} items available</div>
+        </div>
+
+        <!-- Category Filter -->
+        <div class="category-filter">
+          <button
+            *ngFor="let category of ['All'].concat(categories)"
+            [class]="'category-btn ' + (selectedCategory() === category ? 'active' : '')"
+            (click)="selectedCategory.set(category)">
+            <span class="category-icon">{{ getCategoryIcon(category) }}</span>
+            <span>{{ category }}</span>
+          </button>
+        </div>
+
+        <!-- Menu Items Grid -->
+        <div class="menu-items-grid">
+          <div
+            *ngFor="let item of filteredMenuItems"
+            class="menu-item-card"
+            [class.out-of-stock]="!item.isActive"
+            (click)="item.isActive && addItemToOrder(item)">
+            <div class="item-image">
+              <span class="emoji-icon">{{ item.image }}</span>
+              <div class="item-badge" *ngIf="!item.isActive">Out of Stock</div>
+            </div>
+            <div class="item-content">
+              <h4 class="item-name">{{ item.name }}</h4>
+              <p class="item-description">{{ item.description }}</p>
+              <div class="item-meta">
+                <span class="item-price">${{ item.price.toFixed(2) }}</span>
+                <span class="prep-time" *ngIf="item.preparationTime">
+                  <span class="time-icon">⏱</span>
+                  {{ item.preparationTime }}min
+                </span>
+              </div>
+              <div class="allergens" *ngIf="item.allergens && item.allergens.length > 0">
+                <span class="allergen-label">Allergens:</span>
+                <span class="allergen-list">{{ item.allergens.join(', ') }}</span>
+              </div>
+            </div>
+            <button class="add-btn" *ngIf="item.isActive" (click)="$event.stopPropagation(); addItemToOrder(item)">
+              <span class="add-icon">+</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Action Buttons Below Menu -->
+        <div class="menu-actions">
+          <button class="action-btn save-btn" (click)="saveDraft()" [disabled]="orderItems().length === 0">
+            <span class="btn-icon">💾</span>
+            Save Draft
+          </button>
+          <button class="action-btn print-btn" (click)="printOrder()" [disabled]="orderItems().length === 0">
+            <span class="btn-icon">🖨</span>
+            Print Order
+          </button>
+          <button class="action-btn cancel-btn" (click)="cancelOrder()">
+            <span class="btn-icon">❌</span>
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Side: Order Summary -->
+      <div class="order-summary-section">
+        <div class="summary-header">
+          <h2>Order Summary</h2>
+          <div class="items-count" *ngIf="orderItems().length > 0">
+            {{ orderItems().length }} item(s) | {{ getTotalQuantity() }} total qty
+          </div>
+        </div>
+
+        <!-- Order Items -->
+        <div class="order-items-container">
+          <div class="order-items" *ngIf="orderItems().length > 0; else noItems">
+            <div
+              *ngFor="let item of orderItems(); trackBy: trackByItemId"
+              class="order-item">
+              <div class="item-image-thumb">
+                <span class="emoji-icon">{{ item.image }}</span>
+              </div>
+              <div class="item-details">
+                <h5 class="item-name">{{ item.name }}</h5>
+                <p class="item-price-unit">${{ item.price.toFixed(2) }} each</p>
+                <p class="item-notes" *ngIf="item.notes">{{ item.notes }}</p>
+              </div>
+              <div class="quantity-controls">
+                <button
+                  class="qty-btn minus"
+                  (click)="updateItemQuantity(item.id, item.quantity - 1)"
+                  [disabled]="item.quantity <= 1">
+                  -
+                </button>
+                <span class="quantity">{{ item.quantity }}</span>
+                <button
+                  class="qty-btn plus"
+                  (click)="updateItemQuantity(item.id, item.quantity + 1)">
+                  +
+                </button>
+              </div>
+              <div class="item-total-price">
+                ${{ item.totalPrice.toFixed(2) }}
+              </div>
+              <button
+                class="remove-item-btn"
+                (click)="removeItem(item.id)"
+                title="Remove item">
+                ×
+              </button>
+            </div>
+          </div>
+
+          <ng-template #noItems>
+            <div class="empty-order">
+              <div class="empty-icon">🛒</div>
+              <h3>No items added yet</h3>
+              <p>Select items from the menu to add them to your order</p>
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- Order Totals -->
+        <div class="order-totals" *ngIf="orderItems().length > 0">
+          <div class="total-row subtotal">
+            <span>Subtotal:</span>
+            <span>${{ subtotal.toFixed(2) }}</span>
+          </div>
+          <div class="total-row tax">
+            <span>Tax (10%):</span>
+            <span>${{ tax.toFixed(2) }}</span>
+          </div>
+          <div class="total-row final-total">
+            <span>Total Amount:</span>
+            <span>${{ total.toFixed(2) }}</span>
+          </div>
+        </div>
+
+        <!-- Customer Information -->
+        <div class="customer-section" *ngIf="orderItems().length > 0">
+          <h3>Customer Information</h3>
+          <div class="customer-form">
+            <div class="form-group">
+              <label for="customerName">Customer Name:</label>
+              <input
+                type="text"
+                id="customerName"
+                [ngModel]="customerName()"
+                (ngModelChange)="customerName.set($event)"
+                placeholder="Enter customer name"
+                class="form-input">
+            </div>
+            <div class="form-group">
+              <label for="customerPhone">Phone Number:</label>
+              <input
+                type="tel"
+                id="customerPhone"
+                [ngModel]="customerPhone()"
+                (ngModelChange)="customerPhone.set($event)"
+                placeholder="Customer phone (optional)"
+                class="form-input">
+            </div>
+            <div class="form-group">
+              <label for="orderNotes">Special Notes:</label>
+              <textarea
+                id="orderNotes"
+                [ngModel]="orderNotes()"
+                (ngModelChange)="orderNotes.set($event)"
+                placeholder="Any special instructions or dietary requirements..."
+                class="form-textarea"
+                rows="3"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Section -->
+        <div class="submit-section" *ngIf="orderItems().length > 0">
+          <button
+            class="submit-order-btn"
+            [disabled]="isSubmitting() || !canSubmitOrder()"
+            (click)="submitOrder()">
+            <span *ngIf="!isSubmitting()" class="submit-content">
+              <span class="submit-icon">🍽️</span>
+              <span>Submit Order - ${{ total.toFixed(2) }}</span>
+            </span>
+            <span *ngIf="isSubmitting()" class="submitting-content">
+              <span class="spinner">⏳</span>
+              <span>Processing Order...</span>
+            </span>
+          </button>
+          <p class="submit-info" *ngIf="!canSubmitOrder()">
+            {{ getSubmitErrorMessage() }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

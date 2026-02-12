@@ -1,0 +1,91 @@
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <div class="user-info">
+      <h2>Welcome, {{ currentUser()?.name }}!</h2>
+      <p class="role-badge">{{ currentUser()?.role | titlecase }}</p>
+      <button class="logout-btn" (click)="logout()">Logout</button>
+    </div>
+    <h1>🍽️ Restaurant Dashboard</h1>
+    <p>Manage your restaurant operations efficiently</p>
+  </div>
+
+  <div class="dashboard-content">
+    <!-- Quick Action for New Order -->
+    <div class="quick-action-section">
+      <button class="btn-new-order" (click)="navigateToNewOrder()">
+        ➕ New Order
+      </button>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="dashboard-card">
+        <h3>📝 Orders</h3>
+        <div class="card-content">
+          <p>Manage and track customer orders</p>
+          <button class="btn btn-primary" (click)="navigateToOrders()">View Orders</button>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>🪑 Tables</h3>
+        <div class="card-content">
+          <p>Monitor table status and reservations</p>
+          <button class="btn btn-success" (click)="navigateToTables()">View Tables</button>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>🍽️ Menu</h3>
+        <div class="card-content">
+          <p>Update menu items and pricing</p>
+          <button class="btn btn-secondary" (click)="navigateToMenu()">Manage Menu</button>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>💳 Billing</h3>
+        <div class="card-content">
+          <p>Process payments and generate bills</p>
+           <button class="btn btn-info" (click)="navigateToCashier()">Cashier</button>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>📂 Categories</h3>
+        <div class="card-content">
+          <p>Manage  categories</p>
+          <button class="btn btn-info" (click)="navigateToCategories()">Categories</button>
+        </div>
+      </div>
+
+      <div class="dashboard-card" *ngIf="hasPermission('manageStaff')">
+        <h3>👥 Hall</h3>
+        <div class="card-content">
+          <p>Manage Halls</p>
+          <button class="btn btn-info" (click)="navigateToHall()">Hall Management</button>
+        </div>
+      </div>
+
+      
+      <div class="dashboard-card" *ngIf="hasPermission('manageStaff')">
+        <h3>👥 Staff</h3>
+        <div class="card-content">
+          <p>Manage staff and schedules</p>
+          <button class="btn btn-info" (click)="navigateToStaff()">Staff Management</button>
+        </div>
+      </div>
+
+      
+
+
+
+      <div class="dashboard-card" *ngIf="hasPermission('viewReports')">
+        <h3>📊 Reports</h3>
+        <div class="card-content">
+          <p>View sales and performance reports</p>
+          <button class="btn btn-danger">View Reports</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

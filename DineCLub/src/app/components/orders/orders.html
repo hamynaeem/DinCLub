@@ -1,0 +1,106 @@
+<div class="orders-container">
+  <!-- Header -->
+  <div class="header">
+    <button (click)="goBack()" class="back-btn">
+      <span class="icon">arrow_back</span>
+    </button>
+    <div class="header-content">
+      <h1>Orders</h1>
+      <p class="order-count">{{orders().length}} Active Orders</p>
+    </div>
+    <button (click)="goToNewOrder()" class="add-btn">
+      <span class="icon">add</span>
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading()" class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading orders...</p>
+  </div>
+
+  <!-- Orders Grid -->
+  <div *ngIf="!loading()" class="orders-grid">
+    <!-- Order Cards -->
+    <div *ngFor="let order of orders()" class="order-card">
+      <!-- Order Header -->
+      <div class="order-header">
+        <div class="order-info">
+          <div class="order-number">#{{order.id.slice(-6)}}</div>
+        </div>
+        <div class="order-time">{{order.timestamp}}</div>
+      </div>
+
+      <!-- Order Details -->
+      <div class="order-content">
+        <div class="order-info-grid">
+          <div class="info-item">
+            <span class="icon">table_restaurant</span>
+            <div class="info-details">
+              <span class="label">Table No</span>
+              <span class="value">{{order.table}}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <span class="icon">domain</span>
+            <div class="info-details">
+              <span class="label">Hall No</span>
+              <span class="value">{{order.hallNo || 'Main Hall'}}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <span class="icon">person</span>
+            <div class="info-details">
+              <span class="label">Customer</span>
+              <span class="value">{{order.customer || 'Walk-in'}}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <span class="icon">phone</span>
+            <div class="info-details">
+              <span class="label">Phone</span>
+              <span class="value">{{order.phone || 'N/A'}}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <span class="icon">category</span>
+            <div class="info-details">
+              <span class="label">Category</span>
+              <span class="value">{{order.category || 'Dine-in'}}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Footer -->
+      <div class="order-footer">
+        <div class="order-total">
+          <span class="total-amount">${{order.total.toFixed(2)}}</span>
+        </div>
+        <div class="order-actions">
+          <button class="action-btn primary">
+            <span class="icon">check</span>
+            Mark Complete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading() && orders().length === 0" class="empty-state">
+    <div class="empty-icon">
+      <span class="icon">receipt_long</span>
+    </div>
+    <h3>No Orders Yet</h3>
+    <p>Orders will appear here once customers start placing them.</p>
+    <button class="create-order-btn" (click)="goToNewOrder()">
+      <span class="icon">add</span>
+      Create New Order
+    </button>
+  </div>
+</div>

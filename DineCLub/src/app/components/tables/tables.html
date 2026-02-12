@@ -1,0 +1,136 @@
+<div class="tables-container">
+  <!-- Header -->
+  <div class="header">
+    <button (click)="goBack()" class="back-btn">
+      <span class="icon">arrow_back</span>
+    </button>
+    <h1>Table Management</h1>
+    <button (click)="goToNewOrder()" class="fab-btn">
+      <span class="icon">add</span>
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading()" class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading tables...</p>
+  </div>
+
+  <!-- Tables Content -->
+  <div *ngIf="!loading()" class="tables-content">
+    <!-- Status Overview -->
+    <div class="status-overview">
+      <div class="status-card available">
+        <div class="status-info">
+          <span class="icon">check_circle</span>
+          <span class="count">{{availableTables().length}}</span>
+          <span class="label">Available</span>
+        </div>
+      </div>
+      <div class="status-card occupied">
+        <div class="status-info">
+          <span class="icon">people</span>
+          <span class="count">{{occupiedTables().length}}</span>
+          <span class="label">Occupied</span>
+        </div>
+      </div>
+      <div class="status-card reserved">
+        <div class="status-info">
+          <span class="icon">event_seat</span>
+          <span class="count">{{reservedTables().length}}</span>
+          <span class="label">Reserved</span>
+        </div>
+      </div>
+      <div class="status-card cleaning">
+        <div class="status-info">
+          <span class="icon">cleaning_services</span>
+          <span class="count">{{cleaningTables().length}}</span>
+          <span class="label">Cleaning</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Tables Grid -->
+    <div class="tables-grid">
+      <div *ngFor="let table of tables()"
+                class="table-card"
+                [ngClass]="table.status">
+        <div class="card-header">
+          <div class="card-avatar" [ngClass]="table.status + '-avatar'">
+            <span class="icon">{{getStatusIcon(table.status)}}</span>
+          </div>
+          <div class="card-title">Table {{table.number}}</div>
+          <div class="card-subtitle">
+            Capacity: {{table.capacity}} seats
+            <span class="chip" [ngClass]="table.status">
+              {{table.status | titlecase}}
+            </span>
+          </div>
+        </div>
+
+        <div class="card-content">
+          <!-- Table Status Info -->
+          <div class="table-info">
+            <div *ngIf="table.status === 'occupied' && hasActiveOrders(table.number)" class="active-orders">
+              <span class="icon warn">restaurant_menu</span>
+              <span>{{getActiveOrdersCount(table.number)}} active order(s)</span>
+            </div>
+
+            <div *ngIf="table.status === 'reserved'" class="reservation-info">
+              <div *ngIf="table.reservedBy" class="reserved-by">
+                <span class="icon">person</span>
+                <span>Reserved by: {{table.reservedBy}}</span>
+              </div>
+              <div *ngIf="table.reservationTime" class="reservation-time">
+                <span class="icon">access_time</span>
+                <span>{{table.reservationTime | date:'short'}}</span>
+              </div>
+            </div>
+
+            <div *ngIf="table.status === 'occupied' && table.currentOrder" class="current-order">
+              <span class="icon">receipt</span>
+              <span>Order: {{table.currentOrder}}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <!-- Quick Actions -->
+          <div class="quick-actions">
+            <button *ngFor="let action of getAvailableActions(table)"
+                    (click)="updateTableStatus(table.number, action.status)"
+                    class="action-btn"
+                    [ngClass]="action.status">
+              <span class="icon">{{action.icon}}</span>
+              {{action.label}}
+            </button>
+          </div>
+
+          <!-- View Orders Button -->
+          <button *ngIf="hasActiveOrders(table.number)"
+                  (click)="viewTableOrders(table)"
+                  class="view-orders-btn">
+            <span class="icon">visibility</span>
+            View Orders
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="tables().length === 0" class="empty-state">
+      <span class="icon large">table_restaurant</span>
+      <h3>No Tables Available</h3>
+      <p>Tables will appear here once they are configured.</p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button (click)="goToOrders()" class="orders-fab">
+        <span class="icon">list_alt</span>
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,152 @@
+<div class="hall-container">
+  <div class="hall-header">
+    <h2>Hall Management</h2>
+    <p class="header-subtitle">Add and manage dining halls</p>
+  </div>
+
+  <div class="hall-form-section">
+    <form [formGroup]="hallForm" (ngSubmit)="onSave()" class="hall-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="hallName" class="form-label">Hall Name*</label>
+          <input 
+            type="text" 
+            id="hallName"
+            formControlName="name"
+            class="form-control"
+            [class.error]="isNameInvalid"
+            placeholder="Enter hall name"
+            autocomplete="off"
+          >
+          <div class="error-messages" *ngIf="isNameInvalid">
+            <small *ngIf="nameControl?.errors?.['required']" class="error-text">
+              Hall name is required
+            </small>
+            <small *ngIf="nameControl?.errors?.['minlength']" class="error-text">
+              Hall name must be at least 2 characters long
+            </small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="hallCapacity" class="form-label">Capacity</label>
+          <input 
+            type="number" 
+            id="hallCapacity"
+            formControlName="capacity"
+            class="form-control"
+            [class.error]="isCapacityInvalid"
+            placeholder="Max capacity (optional)"
+            min="1"
+            max="10000"
+          >
+          <div class="error-messages" *ngIf="isCapacityInvalid">
+            <small *ngIf="capacityControl?.errors?.['min']" class="error-text">
+              Capacity must be at least 1
+            </small>
+            <small *ngIf="capacityControl?.errors?.['max']" class="error-text">
+              Capacity cannot exceed 10,000
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="hallLocation" class="form-label">Location/Address</label>
+        <input 
+          type="text" 
+          id="hallLocation"
+          formControlName="location"
+          class="form-control"
+          placeholder="Enter location or address (optional)"
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="hallDescription" class="form-label">Description</label>
+        <textarea 
+          id="hallDescription"
+          formControlName="description"
+          class="form-control textarea"
+          placeholder="Enter hall description (optional)"
+          rows="3"
+        ></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button 
+          type="submit" 
+          class="btn btn-primary"
+          [disabled]="hallForm.invalid || isSubmitting"
+        >
+          <span *ngIf="isSubmitting" class="spinner"></span>
+          {{ isSubmitting ? 'Saving...' : 'Save Hall' }}
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-secondary"
+          (click)="hallForm.reset()"
+          [disabled]="isSubmitting"
+        >
+          Clear
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="halls-list-section" *ngIf="halls.length > 0">
+    <h3>Saved Halls ({{ halls.length }})</h3>
+    <div class="halls-grid">
+      <div class="hall-card" *ngFor="let hall of halls">
+        <div class="hall-card-header">
+          <h4 class="hall-name">{{ hall.name }}</h4>
+          <div class="hall-actions">
+            <button 
+              class="btn btn-edit btn-small"
+              (click)="onEdit(hall)"
+              title="Edit hall"
+            >
+              ✏️
+            </button>
+            <button 
+              class="btn btn-danger btn-small"
+              (click)="onDelete(hall.id)"
+              title="Delete hall"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+        
+        <div class="hall-details">
+          <div class="hall-info" *ngIf="hall.capacity">
+            <span class="info-label">Capacity:</span>
+            <span class="info-value">{{ hall.capacity }} people</span>
+          </div>
+          
+          <div class="hall-info" *ngIf="hall.location">
+            <span class="info-label">Location:</span>
+            <span class="info-value">{{ hall.location }}</span>
+          </div>
+          
+          <div class="hall-info" *ngIf="hall.description">
+            <span class="info-label">Description:</span>
+            <p class="info-description">{{ hall.description }}</p>
+          </div>
+          
+          <div class="hall-info">
+            <span class="info-label">Created:</span>
+            <span class="info-value created-date">{{ hall.createdAt | date:'medium' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="halls.length === 0">
+    <div class="empty-icon">🏛️</div>
+    <h3>No Halls Created Yet</h3>
+    <p>Add your first dining hall using the form above to get started!</p>
+  </div>
+</div>

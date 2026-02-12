@@ -1,0 +1,72 @@
+<div class="category-container">
+  <div class="category-header">
+    <h2>Category Management</h2>
+  </div>
+
+  <div class="category-form-section">
+    <form [formGroup]="categoryForm" (ngSubmit)="onSave()" class="category-form">
+      <div class="form-group">
+        <label for="categoryName" class="form-label">Category Name*</label>
+        <input 
+          type="text" 
+          id="categoryName"
+          formControlName="name"
+          class="form-control"
+          [class.error]="isNameInvalid"
+          placeholder="Enter category name"
+          autocomplete="off"
+        >
+        <div class="error-messages" *ngIf="isNameInvalid">
+          <small *ngIf="nameControl?.errors?.['required']" class="error-text">
+            Category name is required
+          </small>
+          <small *ngIf="nameControl?.errors?.['minlength']" class="error-text">
+            Category name must be at least 2 characters long
+          </small>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button 
+          type="submit" 
+          class="btn btn-primary"
+          [disabled]="categoryForm.invalid || isSubmitting"
+        >
+          <span *ngIf="isSubmitting" class="spinner"></span>
+          {{ isSubmitting ? 'Saving...' : 'Save Category' }}
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-secondary"
+          (click)="categoryForm.reset()"
+          [disabled]="isSubmitting"
+        >
+          Clear
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="categories-list-section" *ngIf="categories.length > 0">
+    <h3>Saved Categories</h3>
+    <div class="categories-list">
+      <div class="category-item" *ngFor="let category of categories">
+        <div class="category-info">
+          <span class="category-name">{{ category.name }}</span>
+          <small class="category-date">Created: {{ category.createdAt | date:'short' }}</small>
+        </div>
+        <button 
+          class="btn btn-danger btn-small"
+          (click)="onDelete(category.id)"
+          title="Delete category"
+        >
+          ×
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="categories.length === 0">
+    <p>No categories created yet. Add your first category above!</p>
+  </div>
+</div>

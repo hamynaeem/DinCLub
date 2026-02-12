@@ -1,0 +1,282 @@
+<div class="menu-container">
+  <!-- Header -->
+  <div class="header">
+    <button mat-icon-button (click)="goBack()" class="back-btn">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1>Menu Management</h1>
+    <button mat-fab color="primary" (click)="addNewItem()" class="fab-btn">
+      <mat-icon>add</mat-icon>
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading()" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Loading menu items...</p>
+  </div>
+
+  <!-- Main Content Area -->
+  <div *ngIf="!loading()" class="main-content" [class.with-form]="showForm()">
+    <!-- Menu Content -->
+    <div class="menu-content">
+      <!-- Category Filters -->
+      <div class="category-filters">
+        <div class="chip-listbox">
+          <button *ngFor="let category of categories()"
+                  type="button"
+                  class="category-chip"
+                  [class.selected]="selectedCategory() === category"
+                  (click)="selectCategory(category)">
+            <mat-icon>{{getCategoryIcon(category)}}</mat-icon>
+            {{getCategoryDisplayName(category)}}
+          </button>
+        </div>
+      </div>
+
+      <!-- Status Overview -->
+      <div class="status-overview">
+        <div class="status-card available">
+          <div class="status-info">
+            <mat-icon>check_circle</mat-icon>
+            <span class="count">{{availableItems().length}}</span>
+            <span class="label">Available</span>
+          </div>
+        </div>
+        <div class="status-card unavailable">
+          <div class="status-info">
+            <mat-icon>cancel</mat-icon>
+            <span class="count">{{unavailableItems().length}}</span>
+            <span class="label">Unavailable</span>
+          </div>
+        </div>
+        <div class="status-card total">
+          <div class="status-info">
+            <mat-icon>restaurant_menu</mat-icon>
+            <span class="count">{{filteredItems().length}}</span>
+            <span class="label">Total Items</span>
+          </div>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <!-- Menu Items Grid -->
+      <div class="menu-items-section">
+        <h2 class="section-title">
+          <mat-icon>restaurant_menu</mat-icon>
+          {{getCategoryDisplayName(selectedCategory())}} ({{filteredItems().length}} items)
+        </h2>
+
+        <div class="menu-items-grid">
+          <div *ngFor="let item of filteredItems()"
+               class="menu-item-card"
+               [ngClass]="{'inactive': !item.isActive}">
+            <div class="item-image">
+              <span class="emoji-icon">{{item.image}}</span>
+              <div class="status-overlay">
+                <span class="status-chip" [class]="getItemStatusColor(item.isActive!)">
+                  <mat-icon>{{getItemStatusIcon(item.isActive!)}}</mat-icon>
+                  {{item.isActive ? 'Available' : 'Unavailable'}}
+                </span>
+              </div>
+            </div>
+
+            <div class="item-content">
+              <div class="item-header">
+                <h3 class="item-name">{{item.name}}</h3>
+                <span class="item-price">${{item.price.toFixed(2)}}</span>
+              </div>
+
+              <p class="item-description">{{item.description}}</p>
+
+              <div class="item-meta">
+                <div class="category">
+                  <mat-icon>category</mat-icon>
+                  <span>{{item.category}}</span>
+                </div>
+                <div *ngIf="item.preparationTime" class="prep-time">
+                  <mat-icon>schedule</mat-icon>
+                  <span>{{item.preparationTime}} min</span>
+                </div>
+              </div>
+
+              <div *ngIf="item.allergens && item.allergens.length > 0" class="allergens">
+                <span class="allergen-label">Allergens:</span>
+                <div class="allergen-chips">
+                  <span *ngFor="let allergen of item.allergens"
+                        class="allergen-chip">
+                    {{allergen}}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="item-actions">
+              <button mat-stroked-button
+                      color="primary"
+                      (click)="editItem(item)"
+                      class="edit-btn">
+                <mat-icon>edit</mat-icon>
+                Edit
+              </button>
+
+              <button mat-stroked-button
+                      color="warn"
+                      (click)="deleteItem(item)"
+                      class="delete-btn">
+                <mat-icon>delete</mat-icon>
+                Delete
+              </button>
+
+              <button mat-raised-button
+                      [color]="item.isActive ? 'warn' : 'primary'"
+                      (click)="toggleItemAvailability(item.id)"
+                      class="toggle-btn">
+                <mat-icon>{{item.isActive ? 'visibility_off' : 'visibility'}}</mat-icon>
+                {{item.isActive ? 'Disable' : 'Enable'}}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="filteredItems().length === 0" class="empty-state">
+        <mat-icon>restaurant_menu</mat-icon>
+        <h3>No Items Found</h3>
+        <p>No menu items found for the selected category.</p>
+        <button mat-raised-button color="primary" (click)="selectCategory('all')">
+          View All Items
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Form - Right Side -->
+    <div *ngIf="showForm()" class="menu-form-sidebar">
+      <div class="form-card">
+        <div class="form-header">
+          <h3 class="form-title">
+            <mat-icon>{{editingItem() ? 'edit' : 'add'}}</mat-icon>
+            {{editingItem() ? 'Edit Menu Item' : 'Add New Menu Item'}}
+          </h3>
+          <button mat-icon-button (click)="cancelForm()" class="close-btn">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+        
+        <div class="form-content">
+          <form [formGroup]="menuForm" (ngSubmit)="onSubmit()">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Item Name*</mat-label>
+              <input matInput formControlName="name" placeholder="Enter item name">
+              <mat-error *ngIf="nameControl?.hasError('required')">
+                Item name is required
+              </mat-error>
+              <mat-error *ngIf="nameControl?.hasError('minlength')">
+                Name must be at least 2 characters long
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Price*</mat-label>
+              <input matInput type="number" formControlName="price" placeholder="0.00" step="0.01">
+              <span matTextPrefix>$</span>
+              <mat-error *ngIf="priceControl?.hasError('required')">
+                Price is required
+              </mat-error>
+              <mat-error *ngIf="priceControl?.hasError('min')">
+                Price must be greater than 0
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Description*</mat-label>
+              <textarea matInput formControlName="description" rows="3" 
+                        placeholder="Enter detailed description"></textarea>
+              <mat-error *ngIf="descriptionControl?.hasError('required')">
+                Description is required
+              </mat-error>
+              <mat-error *ngIf="descriptionControl?.hasError('minlength')">
+                Description must be at least 10 characters long
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Category*</mat-label>
+              <mat-select formControlName="category">
+                <mat-option *ngFor="let category of availableCategories" [value]="category">
+                  {{category}}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="categoryControl?.hasError('required')">
+                Category is required
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Preparation Time (minutes)</mat-label>
+              <input matInput type="number" formControlName="preparationTime" 
+                     placeholder="Optional" min="1" max="120">
+              <mat-error *ngIf="preparationTimeControl?.hasError('min')">
+                Time must be at least 1 minute
+              </mat-error>
+              <mat-error *ngIf="preparationTimeControl?.hasError('max')">
+                Time cannot exceed 120 minutes
+              </mat-error>
+            </mat-form-field>
+
+            <div class="emoji-selection">
+              <label class="form-label">Select Icon</label>
+              <div class="emoji-grid">
+                <button *ngFor="let emoji of emojiOptions" 
+                        type="button"
+                        class="emoji-btn" 
+                        [class.selected]="menuForm.get('image')?.value === emoji"
+                        (click)="menuForm.patchValue({image: emoji})">
+                  {{emoji}}
+                </button>
+              </div>
+            </div>
+
+            <div class="allergens-section">
+              <label class="form-label">Allergens</label>
+              <div class="allergens-chips">
+                <div class="chip-container">
+                  <button *ngFor="let allergen of availableAllergens"
+                          type="button"
+                          class="chip-option"
+                          [class.selected]="isAllergenSelected(allergen)"
+                          (click)="toggleAllergen(allergen)">
+                    {{allergen}}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="toggle-section">
+              <mat-slide-toggle formControlName="isActive">
+                <span class="toggle-label">
+                  <mat-icon>{{menuForm.get('isActive')?.value ? 'visibility' : 'visibility_off'}}</mat-icon>
+                  Available for ordering
+                </span>
+              </mat-slide-toggle>
+            </div>
+          </form>
+        </div>
+
+        <div class="form-actions">
+          <button mat-button (click)="cancelForm()" [disabled]="isSubmitting()">
+            Cancel
+          </button>
+          <button mat-raised-button color="primary" (click)="onSubmit()" 
+                  [disabled]="menuForm.invalid || isSubmitting()">
+            <mat-spinner *ngIf="isSubmitting()" diameter="20"></mat-spinner>
+            <mat-icon *ngIf="!isSubmitting()">{{editingItem() ? 'save' : 'add'}}</mat-icon>
+            {{isSubmitting() ? 'Saving...' : (editingItem() ? 'Update Item' : 'Add Item')}}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
